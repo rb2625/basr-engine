@@ -42,7 +42,14 @@ export async function GET(request: NextRequest) {
         return NextResponse.json(await buildOverview());
     }
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    // PostgrestError is not always an Error instance, so fall back to its
+    // .message property before String() (which yields "[object Object]").
+    const message =
+      err instanceof Error
+        ? err.message
+        : typeof err === "object" && err !== null && "message" in err
+          ? String((err as { message: unknown }).message)
+          : String(err);
     return NextResponse.json(
       { error: message },
       { status: 500, headers: { "Cache-Control": "no-store" } }
