@@ -35,3 +35,23 @@ The project deploys automatically to Vercel on every push to `main`.
    - `NEXT_PUBLIC_SUPABASE_URL` (client)
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (client, for auth)
 4. Every `git push` triggers a new deployment
+
+## If the dashboard shows no data
+
+The data API returns an error naming the database host when it cannot reach
+Supabase. A free Supabase project is paused after inactivity and deleted after
+a longer idle period, so its hostname stops resolving.
+
+To restore the data:
+
+1. In Supabase, open the project. Restore it if it is paused. If it was
+   deleted, create a new project.
+2. Run `basr/schema.sql` in the Supabase SQL editor, then
+   `scripts/restore_basr_tables.sql`, `scripts/feedback_schema.sql` and
+   `scripts/org_schema.sql` if those tables are missing.
+3. Update `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel.
+   Update the same values in the local `.env` and `dashboard/.env.local`.
+   Update the `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` GitHub secrets.
+4. Refill the data: run `python -m basr.orchestrator --intel --agents` locally
+   or trigger the "BASR Intelligence Engine - Auto Run" GitHub workflow.
